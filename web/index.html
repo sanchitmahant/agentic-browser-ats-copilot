@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agentic Browser &amp; Multi-ATS Copilot — Active Prototype</title>
+  <style>
+    :root { --bg:#08090a; --panel:#111315; --border:rgba(255,255,255,0.12); --text:#f4f4f5; --muted:#a1a1aa; --ok:#34d399; --err:#f87171; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; padding:26px 18px 60px; }
+    .wrap { max-width:1020px; margin:0 auto; }
+    .eyebrow { font-family:var(--mono); font-size:0.75rem; color:var(--ok); }
+    h1 { font-size:clamp(1.5rem,3vw,2.1rem); margin:8px 0; }
+    p.sub { color:var(--muted); max-width:72ch; margin-bottom:20px; }
+    .grid { display:grid; grid-template-columns:1fr 1.1fr; gap:18px; }
+    @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; }
+    label { display:block; font-family:var(--mono); font-size:0.75rem; color:var(--muted); margin-bottom:6px; }
+    textarea { width:100%; min-height:140px; background:#090a0b; border:1px solid var(--border); border-radius:8px; color:var(--text); padding:10px; font-family:var(--mono); font-size:0.78rem; }
+    button { margin-top:12px; background:#f4f4f5; color:#09090b; border:none; padding:10px 16px; border-radius:8px; font-weight:600; cursor:pointer; }
+    pre { margin:0; background:#090a0b; border:1px solid var(--border); border-radius:8px; padding:12px; font-family:var(--mono); font-size:0.76rem; white-space:pre-wrap; overflow:auto; max-height:360px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">ACTIVE DEVELOPMENT · PLAYWRIGHT SHADOW-DOM + DIRECT ATS RESOLVER + FAIL-CLOSED PII GUARD</div>
+    <h1>Agentic Browser &amp; Multi-ATS Copilot</h1>
+    <p class="sub">Validates Shadow-DOM / Ashby / Greenhouse / SmartRecruiters controls via Pydantic v2, parks sensitive PII (National Insurance, Passport, OTP) fail-closed for human input, and aligns verified CV bullets without fabrication.</p>
+    <div class="grid">
+      <div class="card">
+        <label for="ctrlJson">Controls JSON Payload</label>
+        <textarea id="ctrlJson">[
+  {"id":"c1","kind":"input","label":"Full Name","required":true,"options":[]},
+  {"id":"c2","kind":"button_group","label":"Do you have the right to work in the UK?","required":true,"options":["Yes","No"]},
+  {"id":"c3","kind":"input","label":"Notice period","required":false,"options":[]},
+  {"id":"c4","kind":"input","label":"National Insurance Number","required":true,"options":[]}
+]</textarea>
+        <button id="planBtn" type="button">Execute Form Planner + Gate Check</button>
+      </div>
+      <div class="card">
+        <label>Structured Plan Output</label>
+        <pre id="planOut">Click Execute to inspect field assignments and HUMAN_GATE pauses.</pre>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.getElementById('planBtn').addEventListener('click', async () => {
+      const out = document.getElementById('planOut');
+      try {
+        const controls = JSON.parse(document.getElementById('ctrlJson').value);
+        const res = await fetch('/v1/plan', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ controls }) });
+        out.textContent = JSON.stringify(await res.json(), null, 2);
+      } catch (e) {
+        out.textContent = String(e);
+      }
+    });
+  </script>
+</body>
+</html>
