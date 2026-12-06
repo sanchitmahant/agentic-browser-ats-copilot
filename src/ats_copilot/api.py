@@ -1,6 +1,7 @@
 """FastAPI server & interactive Studio for agentic-browser-ats-copilot."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -9,7 +10,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from .mapper import detect_human_gate_html, map_form_controls
-from .resolver import DirectATSResolver, rank_verified_bullets
+from .resolver import DirectATSResolver, rank_verified_bullets, synthesize_bullet_fit
 from .schemas import CandidateProfile, FormControl
 
 WEB_DIR = Path(__file__).resolve().parents[2] / "web"
@@ -33,6 +34,7 @@ class PlanRequest(BaseModel):
 class TailorRequest(BaseModel):
     bullets: list[str] = Field(..., min_length=1, max_length=12)
     jd_text: str = Field(..., min_length=10, max_length=6000)
+    use_llm: bool = False
 
 
 class ResolveRequest(BaseModel):
@@ -47,7 +49,15 @@ def studio() -> FileResponse:
 
 @app.get("/health")
 def health() -> dict:
-    return {"ok": True, "status": "ONLINE", "mode": "ACTIVE_DEVELOPMENT_PROTOTYPE"}
+    return {
+        "ok": True,
+        "status": "ONLINE",
+        "mode": "ACTIVE_DEVELOPMENT_PROTOTYPE",
+        "providers_configured": {
+            "gemini": bool(os.getenv("GEMINI_API_KEY", "").strip()),
+            "groq": bool(os.getenv("GROQ_API_KEY", "").strip()),
+        },
+    }
 
 
 @app.post("/v1/plan")
@@ -67,7 +77,12 @@ def plan_form(req: PlanRequest) -> dict:
 
 @app.post("/v1/tailor-bullets")
 def tailor_bullets(req: TailorRequest) -> dict:
-    return {"ok": True, **rank_verified_bullets(req.bullets, req.jd_text)}
+    ranked = rank_verified_bullets(req.bullets, req.jd_text)
+    if req.use_llm:
+        ranked.update(synthesize_bullet_fit(req.bullets, req.jd_text, ranked))
+    else:
+        ranked.update({"tailor_mode": "DETERMINISTIC_LEXICAL_RANKING", "provider_used": None, "model_used": None, "fit_summary": None})
+    return {"ok": True, **ranked}
 
 
 @app.post("/v1/resolve-ats")

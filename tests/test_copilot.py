@@ -88,3 +88,26 @@ def test_fastapi_routes_fail_closed_on_turnstile_and_score_bullets() -> None:
     ).json()
     assert tailored["ok"] is True
     assert tailored["ranked_bullets"][0] == "Built SQLite RAG pipeline"
+
+
+def test_synthesize_bullet_fit_accepts_grounded_and_rejects_fabricated_numbers(monkeypatch) -> None:
+    from ats_copilot.resolver import synthesize_bullet_fit
+
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy-key")
+    bullets = ["Built Python FastAPI RAG pipeline with k=60 fusion."]
+    jd = "Need Python FastAPI RAG engineer."
+    ranked = rank_verified_bullets(bullets, jd)
+
+    def ok_handler(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "Matches Python FastAPI and k=60 RAG experience."}]}}]})
+
+    good = synthesize_bullet_fit(bullets, jd, ranked, transport=httpx.MockTransport(ok_handler))
+    assert good["tailor_mode"] == "LIVE_GEMINI_GROUNDED"
+    assert "FastAPI" in good["fit_summary"]
+
+    def hallu_handler(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "Boosted enterprise throughput by 99.8% over 5 years."}]}}]})
+
+    bad = synthesize_bullet_fit(bullets, jd, ranked, transport=httpx.MockTransport(hallu_handler))
+    assert bad["tailor_mode"] == "REJECTED_UNGROUNDED_LLM_NUMBERS"
+    assert bad["fit_summary"] is None
