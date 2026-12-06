@@ -1,153 +1,575 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="ink">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Agentic Browser &amp; Multi-ATS Copilot — Sanchit Kaushal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#08090a; --panel:#111315; --border:rgba(255,255,255,0.12); --text:#f4f4f5; --muted:#a1a1aa; --ok:#34d399; --err:#f87171; --warn:#fbbf24; --mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; padding:26px 18px 60px; }
-    .wrap { max-width:1060px; margin:0 auto; }
-    .eyebrow { font-family:var(--mono); font-size:0.75rem; color:var(--ok); }
-    h1 { font-size:clamp(1.5rem,3vw,2.15rem); margin:8px 0; letter-spacing:-0.02em; }
-    p.sub { color:var(--muted); max-width:74ch; margin:0 0 18px; }
-    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
-    .tab { background:var(--panel); border:1px solid var(--border); color:var(--muted); padding:9px 14px; border-radius:8px; cursor:pointer; font-family:var(--mono); font-size:0.78rem; }
-    .tab.active { background:#f4f4f5; color:#09090b; font-weight:600; border-color:#f4f4f5; }
-    .panel { display:none; gap:18px; }
-    .panel.active { display:grid; grid-template-columns:1fr 1.15fr; }
-    @media (max-width:860px) { .panel.active { grid-template-columns:1fr; } }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; }
-    label { display:block; font-family:var(--mono); font-size:0.74rem; color:var(--muted); margin:10px 0 6px; }
-    label:first-child { margin-top:0; }
-    input, textarea { width:100%; background:#090a0b; border:1px solid var(--border); border-radius:8px; color:var(--text); padding:10px; font-family:var(--mono); font-size:0.78rem; }
-    textarea { min-height:130px; resize:vertical; }
-    .btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-    button.btn { background:#f4f4f5; color:#09090b; border:none; padding:10px 16px; border-radius:8px; font-weight:600; cursor:pointer; }
-    button.ghost { background:transparent; color:var(--text); border:1px solid var(--border); padding:8px 12px; border-radius:8px; font-family:var(--mono); font-size:0.75rem; cursor:pointer; }
-    pre { margin:0; background:#090a0b; border:1px solid var(--border); border-radius:8px; padding:12px; font-family:var(--mono); font-size:0.76rem; white-space:pre-wrap; overflow:auto; max-height:400px; }
-    label.chk { display:flex; align-items:center; gap:8px; margin-top:10px; color:var(--text); font-family:inherit; font-size:0.84rem; cursor:pointer; }
-    label.chk input { width:auto; }
+    :root {
+      --stone: #f4f5f7;
+      --paper: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #e2e5ea;
+      --cobalt: #2563eb;
+      --cobalt-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--stone);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    .topbar {
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 1.02rem;
+    }
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--cobalt);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+    .status-chip {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid #fde68a;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 20px 64px;
+    }
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(1.7rem, 3.1vw, 2.35rem);
+      margin: 0 0 8px;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .lead {
+      color: var(--muted);
+      max-width: 68ch;
+      margin: 0;
+      font-size: 0.96rem;
+    }
+    .repo-link {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+    .repo-link:hover { border-color: var(--cobalt); color: var(--cobalt); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+    .tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 9px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .tab.active {
+      background: var(--paper);
+      color: var(--cobalt);
+      border-color: var(--line);
+      box-shadow: 0 1px 3px rgba(15,23,42,0.06);
+    }
+    .panel { display: none; gap: 20px; }
+    .panel.active { display: grid; grid-template-columns: 1.05fr 1fr; align-items: start; }
+    @media (max-width: 920px) { .panel.active { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-weight: 700; font-size: 1rem; margin: 0; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .sim-browser {
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fafafa;
+      margin-bottom: 16px;
+    }
+    .sim-chrome {
+      background: #eceef2;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #d1d5db;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: #4b5563;
+    }
+    .dots { display: flex; gap: 5px; }
+    .dots span { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; display: inline-block; }
+    .sim-body { padding: 14px 16px; display: grid; gap: 11px; }
+    .sim-field {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sim-field.ok { border-color: #6ee7b7; background: var(--emerald-soft); }
+    .sim-field.parked { border-color: #fcd34d; background: var(--amber-soft); }
+    .sim-field.blocked { border-color: #fca5a5; background: var(--rose-soft); }
+    .sim-label { font-size: 0.8rem; font-weight: 600; color: var(--ink); }
+    .sim-val { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
+    label.f { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 10px 0 5px; }
+    label.f:first-child { margin-top: 0; }
+    input[type="text"], textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 11px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+    textarea { min-height: 115px; resize: vertical; }
+    input:focus, textarea:focus { outline: 2px solid rgba(37,99,235,0.28); border-color: var(--cobalt); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-primary {
+      background: var(--cobalt);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-ghost {
+      background: var(--stone);
+      color: var(--ink);
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      padding: 9px 13px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--cobalt); color: var(--cobalt); }
+    pre {
+      margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      overflow: auto;
+      max-height: 410px;
+      white-space: pre-wrap;
+    }
+    .chk { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.86rem; cursor: pointer; font-weight: 500; }
+    .chk input { width: 16px; height: 16px; accent-color: var(--cobalt); }
+    .gate-banner {
+      display: none;
+      border-radius: 10px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      color: var(--amber);
+    }
+    .ats-job {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fafafa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ats-job a {
+      color: var(--cobalt);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .ats-job a:hover { text-decoration: underline; }
+    .bullet-row {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      background: #fff;
+    }
+    .bar-track { height: 6px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: var(--emerald); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="eyebrow">PLAYWRIGHT SHADOW-DOM · DIRECT ATS RESOLVER · FAIL-CLOSED PII GUARD · GEMINI / GROQ</div>
-    <h1>Agentic Browser &amp; Multi-ATS Copilot</h1>
-    <p class="sub">Maps Shadow-DOM &amp; Ashby/Greenhouse/SmartRecruiters controls via Pydantic v2, parks sensitive PII or Cloudflare gates fail-closed, resolves public employer ATS boards directly, and ranks verified CV bullets with optional Gemini/Groq rationale.</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot">AC</span>
+        <span>Agentic Browser &amp; Multi-ATS Copilot</span>
+      </div>
+      <span class="status-chip" id="healthChip">CHECKING PROTOTYPE API...</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Shadow-DOM Form Planner, Fail-Closed PII Gate &amp; Direct ATS Resolver</h1>
+        <p class="lead">
+          Split-screen ATS automation workbench built with Pydantic v2 schema locks: automatically fills verified non-sensitive job fields, parks National Insurance / Turnstile gates for a human, resolves Ashby &amp; Greenhouse employer boards directly, and ranks CV bullets with grounded Gemini / Groq rationale.
+        </p>
+      </div>
+      <a class="repo-link" href="https://github.com/sanchitmahant/agentic-browser-ats-copilot" target="_blank" rel="noopener noreferrer">GitHub Source &rarr;</a>
+    </div>
 
     <div class="tabs">
-      <button type="button" class="tab active" data-t="plan">01 · Form Mapper &amp; PII Gate</button>
+      <button type="button" class="tab active" data-t="plan">01 · Split-Screen ATS Form &amp; PII Gate</button>
       <button type="button" class="tab" data-t="resolve">02 · Live Employer ATS Resolver</button>
-      <button type="button" class="tab" data-t="tailor">03 · Verified Bullet Tailorer + LLM</button>
+      <button type="button" class="tab" data-t="tailor">03 · Grounded CV Bullet Tailorer</button>
     </div>
 
     <section class="panel active" data-p="plan">
       <div class="card">
-        <label for="ctrlJson">ATS Controls JSON Payload</label>
+        <div class="card-head">
+          <h2 class="card-title">Interactive ATS Shadow-DOM Controls</h2>
+          <span class="tag">POST /v1/plan</span>
+        </div>
+
+        <div class="sim-browser">
+          <div class="sim-chrome">
+            <span class="dots"><span></span><span></span><span></span></span>
+            <span>https://jobs.ashbyhq.com/uk-employer/apply (Simulated DOM)</span>
+          </div>
+          <div class="sim-body" id="simFields">
+            <div class="sim-field"><span class="sim-label">Loading interactive form state...</span></div>
+          </div>
+        </div>
+
+        <label class="f" for="ctrlJson">Controls Schema JSON</label>
         <textarea id="ctrlJson">[
   {"id":"c1","kind":"input","label":"Full Name","required":true,"options":[]},
   {"id":"c2","kind":"button_group","label":"Do you have the right to work in the UK?","required":true,"options":["Yes","No"]},
   {"id":"c3","kind":"input","label":"Notice period","required":false,"options":[]},
   {"id":"c4","kind":"input","label":"National Insurance Number","required":true,"options":[]}
 ]</textarea>
-        <label for="htmlPrev">Optional HTML Preview (tests Cloudflare / Turnstile fail-closed gate)</label>
-        <input id="htmlPrev" type="text" placeholder="Leave blank or inject <div class='cf-turnstile'>">
+        <label class="f" for="htmlPrev">Anti-Bot / Turnstile Preview HTML (fail-closed check)</label>
+        <input id="htmlPrev" type="text" placeholder="Leave empty or test <div class='cf-turnstile'>">
         <div class="btn-row">
-          <button id="planBtn" class="btn" type="button">Execute Form Planner + Gate Check</button>
-          <button id="turnstilePreset" class="ghost" type="button">Simulate Turnstile Gate</button>
+          <button id="planBtn" class="btn-primary" type="button">Execute Form Planner</button>
+          <button id="turnstilePreset" class="btn-ghost" type="button">Inject Turnstile Gate</button>
+          <button id="clearTurnstileBtn" class="btn-ghost" type="button">Clear HTML Gate</button>
         </div>
       </div>
+
       <div class="card">
-        <label>Structured Plan Output</label>
-        <pre id="planOut">Click Execute to inspect field assignments and HUMAN_GATE pauses.</pre>
+        <div class="card-head">
+          <h2 class="card-title">Fail-Closed Action Plan &amp; Gate Log</h2>
+          <span class="tag">Pydantic v2 Lock</span>
+        </div>
+        <div class="gate-banner" id="gateBanner"></div>
+        <pre id="planOut">Executing initial planner audit...</pre>
       </div>
     </section>
 
     <section class="panel" data-p="resolve">
       <div class="card">
-        <label for="resCo">Company Name</label>
+        <div class="card-head">
+          <h2 class="card-title">Query Public Ashby &amp; Greenhouse APIs</h2>
+          <span class="tag">POST /v1/resolve-ats</span>
+        </div>
+        <div class="btn-row" style="margin-top:0;margin-bottom:12px;">
+          <button type="button" class="btn-ghost" data-co="Monzo" data-ti="Engineer">Monzo</button>
+          <button type="button" class="btn-ghost" data-co="Cloudflare" data-ti="Engineer">Cloudflare</button>
+          <button type="button" class="btn-ghost" data-co="Deliveroo" data-ti="Engineer">Deliveroo</button>
+          <button type="button" class="btn-ghost" data-co="Synthesia" data-ti="AI">Synthesia</button>
+        </div>
+        <label class="f" for="resCo">Company Name</label>
         <input id="resCo" type="text" value="Monzo">
-        <label for="resTitle">Target Role Title</label>
+        <label class="f" for="resTitle">Role Keyword</label>
         <input id="resTitle" type="text" value="Engineer">
         <div class="btn-row">
-          <button id="resBtn" class="btn" type="button">Resolve Direct Employer ATS</button>
-          <button id="resCf" class="ghost" type="button">Try Cloudflare</button>
+          <button id="resBtn" class="btn-primary" type="button">Resolve Direct Employer ATS</button>
         </div>
       </div>
+
       <div class="card">
-        <label>Live Public Board Match (Ashby / Greenhouse)</label>
-        <pre id="resOut">Ready. Queries live api.ashbyhq.com and boards-api.greenhouse.io.</pre>
+        <div class="card-head">
+          <h2 class="card-title">Live Public Employer Matches</h2>
+        </div>
+        <div id="resCards" style="margin-bottom:12px;"></div>
+        <pre id="resOut">Ready to probe api.ashbyhq.com and boards-api.greenhouse.io.</pre>
       </div>
     </section>
 
     <section class="panel" data-p="tailor">
       <div class="card">
-        <label for="tlBullets">Verified CV Bullets (one per line)</label>
+        <div class="card-head">
+          <h2 class="card-title">Evidence-Bound Bullet Ranker + LLM</h2>
+          <span class="tag">POST /v1/tailor-bullets</span>
+        </div>
+        <label class="f" for="tlBullets">Verified CV Bullets (one per line)</label>
         <textarea id="tlBullets">Engineered Python FastAPI + FastMCP microservices with fail-closed Pydantic v2 schemas and RRF k=60 retrieval.
-Built SQLite WAL semantic prompt cache reducing duplicate upstream LLM inference latency to single-digit ms.
+Built SQLite WAL semantic prompt cache reducing duplicate upstream LLM inference latency cleanly.
 Maintained automated Vitest and Pytest CI test suites achieving reproducible production builds.</textarea>
-        <label for="tlJd">Target Job Description</label>
-        <textarea id="tlJd" style="min-height:84px;">Hiring an Applied AI Software Engineer in London fluent in Python, FastAPI, Hybrid RAG, FastMCP, Pydantic validation, SQLite caching, and automated pytest verification.</textarea>
-        <label class="chk"><input type="checkbox" id="tlUseLlm" checked> Generate live Gemini / Groq fit summary (zero metric fabrication)</label>
+        <label class="f" for="tlJd">Target Job Description</label>
+        <textarea id="tlJd" style="min-height:86px;">Hiring an Applied AI Software Engineer in London fluent in Python, FastAPI, Hybrid RAG, FastMCP, Pydantic validation, SQLite caching, and automated pytest verification.</textarea>
+        <label class="chk"><input type="checkbox" id="tlUseLlm" checked> Generate grounded Gemini / Groq fit rationale (rejects fabricated metrics)</label>
         <div class="btn-row">
-          <button id="tlBtn" class="btn" type="button">Rank &amp; Explain Verified Fit</button>
+          <button id="tlBtn" class="btn-primary" type="button">Rank &amp; Explain Verified Fit</button>
         </div>
       </div>
+
       <div class="card">
-        <label>Ranked Bullets + Grounded LLM Rationale</label>
+        <div class="card-head">
+          <h2 class="card-title">Ranked Evidence &amp; LLM Rationale</h2>
+        </div>
+        <div id="tlVisual" style="margin-bottom:12px;"></div>
         <pre id="tlOut">Click Rank &amp; Explain Verified Fit.</pre>
       </div>
     </section>
-  </div>
+  </main>
+
   <script>
+    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
     document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === b));
       document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.getAttribute('data-p') === b.getAttribute('data-t')));
     }));
+
+    async function loadHealth() {
+      try {
+        const d = await fetch('/health').then((r) => r.json());
+        document.getElementById('healthChip').textContent = `${d.mode || 'PROTOTYPE'} · FAIL-CLOSED PII GUARD`;
+      } catch (_) {}
+    }
+
+    function renderSimForm(controls, planData) {
+      const answers = new Map((planData.answers || []).map((a) => [a.control_id, a.value]));
+      const gates = new Map((planData.human_gates || []).map((g) => [g.control_id, g.reason]));
+      const container = document.getElementById('simFields');
+
+      if (planData.gate) {
+        container.innerHTML = controls.map((c) => `
+          <div class="sim-field blocked">
+            <div><div class="sim-label">${esc(c.label)}</div><div class="sim-val">Execution halted at outer bot challenge</div></div>
+            <span class="sim-val" style="color:var(--rose);font-weight:700;">${esc(planData.gate)}</span>
+          </div>
+        `).join('');
+        return;
+      }
+
+      container.innerHTML = controls.map((c) => {
+        if (gates.has(c.id)) {
+          return `
+            <div class="sim-field parked">
+              <div><div class="sim-label">${esc(c.label)}</div><div class="sim-val">Parked cleanly for manual human input</div></div>
+              <span class="sim-val" style="color:var(--amber);font-weight:700;">HUMAN GATE: ${esc(gates.get(c.id))}</span>
+            </div>
+          `;
+        }
+        if (answers.has(c.id)) {
+          return `
+            <div class="sim-field ok">
+              <div><div class="sim-label">${esc(c.label)}</div><div class="sim-val">Mapped value: <strong>${esc(answers.get(c.id))}</strong></div></div>
+              <span class="sim-val" style="color:var(--emerald);font-weight:700;">AUTO-FILLED</span>
+            </div>
+          `;
+        }
+        return `<div class="sim-field"><span class="sim-label">${esc(c.label)}</span><span class="sim-val">UNMAPPED</span></div>`;
+      }).join('');
+    }
+
     async function runPlan() {
       const out = document.getElementById('planOut');
+      const banner = document.getElementById('gateBanner');
       out.textContent = 'Planning controls & running fail-closed gate audit...';
       try {
         const controls = JSON.parse(document.getElementById('ctrlJson').value);
         const html_preview = document.getElementById('htmlPrev').value;
-        const res = await fetch('/v1/plan', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ controls, html_preview }) });
-        out.textContent = JSON.stringify(await res.json(), null, 2);
-      } catch (e) { out.textContent = String(e); }
+        const data = await fetch('/v1/plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ controls, html_preview }),
+        }).then((r) => r.json());
+        renderSimForm(controls, data);
+        if (data.status === 'PAUSED_HUMAN_GATE') {
+          banner.style.display = 'block';
+          banner.textContent = `PAUSED_HUMAN_GATE · ${data.gate ? 'Anti-bot challenge detected (' + data.gate + ')' : (data.human_gates || []).length + ' sensitive PII field(s) intentionally held for human entry'}`;
+        } else {
+          banner.style.display = 'none';
+        }
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        out.textContent = String(e);
+      }
     }
+
     document.getElementById('planBtn').addEventListener('click', runPlan);
     document.getElementById('turnstilePreset').addEventListener('click', () => {
       document.getElementById('htmlPrev').value = "<html><div class='cf-turnstile'>Verify you are human</div></html>";
       runPlan();
     });
+    document.getElementById('clearTurnstileBtn').addEventListener('click', () => {
+      document.getElementById('htmlPrev').value = '';
+      runPlan();
+    });
+
     async function runResolve() {
       const out = document.getElementById('resOut');
+      const cards = document.getElementById('resCards');
       out.textContent = 'Querying public employer ATS APIs...';
-      const res = await fetch('/v1/resolve-ats', {
-        method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ company: document.getElementById('resCo').value, title: document.getElementById('resTitle').value })
-      });
-      out.textContent = JSON.stringify(await res.json(), null, 2);
+      cards.innerHTML = '';
+      const data = await fetch('/v1/resolve-ats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ company: document.getElementById('resCo').value, title: document.getElementById('resTitle').value }),
+      }).then((r) => r.json());
+      if (data.matched) {
+        cards.innerHTML = `
+          <div class="ats-job">
+            <div>
+              <div style="font-weight:700;">${esc(data.title || document.getElementById('resCo').value)}</div>
+              <div class="sim-val">Provider: ${esc((data.ats || '').toUpperCase())} · Direct employer board verified</div>
+            </div>
+            <a href="${esc(data.apply_url)}" target="_blank" rel="noopener noreferrer">Open Direct Apply URL &rarr;</a>
+          </div>
+        `;
+      }
+      out.textContent = JSON.stringify(data, null, 2);
     }
+
     document.getElementById('resBtn').addEventListener('click', runResolve);
-    document.getElementById('resCf').addEventListener('click', () => {
-      document.getElementById('resCo').value = 'Cloudflare';
-      document.getElementById('resTitle').value = 'Engineer';
+    document.querySelectorAll('[data-co]').forEach((b) => b.addEventListener('click', () => {
+      document.getElementById('resCo').value = b.getAttribute('data-co');
+      document.getElementById('resTitle').value = b.getAttribute('data-ti');
       runResolve();
-    });
+    }));
+
     document.getElementById('tlBtn').addEventListener('click', async () => {
       const out = document.getElementById('tlOut');
-      out.textContent = 'Ranking verified bullets & querying Gemini/Groq...';
+      const vis = document.getElementById('tlVisual');
+      out.textContent = 'Ranking verified bullets & running grounded Gemini/Groq check...';
       const bullets = document.getElementById('tlBullets').value.split('\n').map((s) => s.trim()).filter(Boolean);
       const jd_text = document.getElementById('tlJd').value;
       const use_llm = document.getElementById('tlUseLlm').checked;
-      const res = await fetch('/v1/tailor-bullets', {
-        method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ bullets, jd_text, use_llm })
-      });
-      out.textContent = JSON.stringify(await res.json(), null, 2);
+      const data = await fetch('/v1/tailor-bullets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bullets, jd_text, use_llm }),
+      }).then((r) => r.json());
+      const ranked = data.ranked_bullets || [];
+      vis.innerHTML = ranked.map((b, i) => `
+        <div class="bullet-row">
+          <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <span class="sim-val" style="color:var(--cobalt);font-weight:700;">RANK #${i + 1}</span>
+            <span class="sim-val">${esc(data.tailor_mode || 'DETERMINISTIC')}</span>
+          </div>
+          <div style="font-size:0.86rem;">${esc(b)}</div>
+        </div>
+      `).join('');
+      out.textContent = JSON.stringify(data, null, 2);
     });
+
+    loadHealth();
+    runPlan();
   </script>
 </body>
 </html>
