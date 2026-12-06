@@ -1,5 +1,10 @@
 # Agentic Browser & Multi-ATS Copilot *(Active Development Prototype)*
 
+<p align="center"><a href="https://sanchitkaushal.com/apps/browser-agent-studio/"><img src="https://img.shields.io/badge/RUN_LIVE_DEMO-Interactive_Studio-10b981?style=for-the-badge" alt="Live Demo"/></a></p>
+
+<p align="center"><img src="./assets/demo.gif" alt="agentic-browser-ats-copilot interactive walkthrough" width="100%"/></p>
+
+
 Production-oriented open-source architecture demonstrating **context-engineered browser form planning**, **public ATS board API resolution**, **zero-fabrication verified bullet ranking**, **FastMCP tooling**, and **strict fail-closed security boundaries** (never guesses sensitive PII and never bypasses CAPTCHAs or OTP gates).
 
 ## Architecture
