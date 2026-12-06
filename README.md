@@ -1,6 +1,8 @@
 # Agentic Browser & Multi-ATS Copilot *(Active Development Prototype)*
 
-<p align="center"><a href="https://sanchitkaushal.com/apps/browser-agent-studio/"><img src="https://img.shields.io/badge/RUN_LIVE_DEMO-Interactive_Studio-10b981?style=for-the-badge" alt="Live Demo"/></a></p>
+<p align="center"><a href="https://agentic-browser-ats-copilot.vercel.app/"><img src="https://img.shields.io/badge/RUN_LIVE_DEMO-agentic--browser--ats--copilot.vercel.app-2563eb?style=for-the-badge" alt="Live Demo"/></a></p>
+
+> Secondary Unified Workbench Studio: [sanchitkaushal.com/apps/browser-agent-studio/](https://sanchitkaushal.com/apps/browser-agent-studio/)
 
 <p align="center"><img src="./assets/demo.gif" alt="agentic-browser-ats-copilot interactive walkthrough" width="100%"/></p>
 
